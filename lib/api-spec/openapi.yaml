@@ -1,0 +1,973 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.2.0
+  description: Client Portal API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: auth
+  - name: projects
+  - name: files
+  - name: messages
+  - name: clients
+  - name: payments
+  - name: dashboard
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthorized
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Request OTP for password reset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              required: [email]
+      responses:
+        "200":
+          description: OTP sent
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password with OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordBody"
+      responses:
+        "200":
+          description: Password reset
+
+  /auth/profile:
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update own profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+
+  /clients:
+    get:
+      operationId: listClients
+      tags: [clients]
+      summary: List all clients (admin)
+      responses:
+        "200":
+          description: Clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Client"
+    post:
+      operationId: createClient
+      tags: [clients]
+      summary: Create a client account (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClientBody"
+      responses:
+        "201":
+          description: Client created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+
+  /clients/{id}:
+    get:
+      operationId: getClient
+      tags: [clients]
+      summary: Get client with project history (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Client detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientDetail"
+    patch:
+      operationId: updateClient
+      tags: [clients]
+      summary: Update client (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateClientBody"
+      responses:
+        "200":
+          description: Updated client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+    delete:
+      operationId: deleteClient
+      tags: [clients]
+      summary: Delete client (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /clients/{id}/reset-password:
+    post:
+      operationId: resetClientPassword
+      tags: [clients]
+      summary: Reset client password (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                newPassword:
+                  type: string
+              required: [newPassword]
+      responses:
+        "200":
+          description: Password reset
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List projects (filtered by role)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: clientName
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create project (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectBody"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete project (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /projects/{id}/files:
+    get:
+      operationId: listProjectFiles
+      tags: [files]
+      summary: List project files
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectFile"
+    post:
+      operationId: addProjectFile
+      tags: [files]
+      summary: Add file to project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddProjectFileBody"
+      responses:
+        "201":
+          description: File added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectFile"
+
+  /projects/{id}/files/{fileId}:
+    delete:
+      operationId: deleteProjectFile
+      tags: [files]
+      summary: Delete file
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /projects/{id}/messages:
+    get:
+      operationId: listProjectMessages
+      tags: [messages]
+      summary: List project messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectMessage"
+    post:
+      operationId: createProjectMessage
+      tags: [messages]
+      summary: Post a message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectMessageBody"
+      responses:
+        "201":
+          description: Message created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectMessage"
+
+  /projects/{id}/payments:
+    get:
+      operationId: listProjectPayments
+      tags: [payments]
+      summary: List payment records for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectPayment"
+    post:
+      operationId: createProjectPayment
+      tags: [payments]
+      summary: Create a payment link (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectPaymentBody"
+      responses:
+        "201":
+          description: Payment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectPayment"
+
+  /projects/{id}/payments/{paymentId}:
+    patch:
+      operationId: updateProjectPayment
+      tags: [payments]
+      summary: Update payment status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, paid, cancelled]
+              required: [status]
+      responses:
+        "200":
+          description: Updated payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectPayment"
+    delete:
+      operationId: deleteProjectPayment
+      tags: [payments]
+      summary: Delete payment (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Dashboard summary (admin)
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent activity (admin)
+      responses:
+        "200":
+          description: Activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityEvent"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    ResetPasswordBody:
+      type: object
+      properties:
+        email:
+          type: string
+        otp:
+          type: string
+        newPassword:
+          type: string
+      required: [email, otp, newPassword]
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+          nullable: true
+        profilePictureUrl:
+          type: string
+          nullable: true
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, client]
+        bio:
+          type: string
+          nullable: true
+        profilePictureUrl:
+          type: string
+          nullable: true
+        isVerified:
+          type: boolean
+        createdAt:
+          type: string
+          nullable: true
+      required: [id, email, name, role, isVerified]
+
+    Client:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        bio:
+          type: string
+          nullable: true
+        profilePictureUrl:
+          type: string
+          nullable: true
+        isVerified:
+          type: boolean
+        stripeCustomerId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, email, role, isVerified, createdAt, updatedAt]
+
+    ClientDetail:
+      allOf:
+        - $ref: "#/components/schemas/Client"
+        - type: object
+          properties:
+            projects:
+              type: array
+              items:
+                $ref: "#/components/schemas/ProjectSummary"
+          required: [projects]
+
+    CreateClientBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        tempPassword:
+          type: string
+      required: [name, email, tempPassword]
+
+    UpdateClientBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientId:
+          type: integer
+          nullable: true
+        clientName:
+          type: string
+        clientEmail:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        serviceType:
+          type: string
+          enum: [logo_design, brand_identity, web_design, print_design, illustration, social_media, other]
+        status:
+          type: string
+          enum: [discovery, in_progress, review, completed, cancelled]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        budget:
+          type: number
+          nullable: true
+        deadline:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, clientName, clientEmail, title, description, serviceType, status, priority, createdAt, updatedAt]
+
+    ProjectSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        serviceType:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        budget:
+          type: number
+          nullable: true
+        deadline:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, title, serviceType, status, priority, createdAt]
+
+    CreateProjectBody:
+      type: object
+      properties:
+        clientId:
+          type: integer
+          nullable: true
+        clientName:
+          type: string
+        clientEmail:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        serviceType:
+          type: string
+          enum: [logo_design, brand_identity, web_design, print_design, illustration, social_media, other]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        budget:
+          type: number
+          nullable: true
+        deadline:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [clientName, clientEmail, title, description, serviceType, priority]
+
+    UpdateProjectBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        serviceType:
+          type: string
+        status:
+          type: string
+          enum: [discovery, in_progress, review, completed, cancelled]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        clientId:
+          type: integer
+          nullable: true
+        budget:
+          type: number
+          nullable: true
+        deadline:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    ProjectFile:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+        fileType:
+          type: string
+        url:
+          type: string
+        uploadedBy:
+          type: string
+        createdAt:
+          type: string
+      required: [id, projectId, fileName, fileSize, fileType, url, uploadedBy, createdAt]
+
+    AddProjectFileBody:
+      type: object
+      properties:
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+        fileType:
+          type: string
+        url:
+          type: string
+        uploadedBy:
+          type: string
+      required: [fileName, fileSize, fileType, url, uploadedBy]
+
+    ProjectMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        userId:
+          type: integer
+          nullable: true
+        senderName:
+          type: string
+        senderRole:
+          type: string
+          enum: [admin, client]
+        content:
+          type: string
+        createdAt:
+          type: string
+      required: [id, projectId, senderName, senderRole, content, createdAt]
+
+    CreateProjectMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required: [content]
+
+    ProjectPayment:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        stripePaymentLinkId:
+          type: string
+          nullable: true
+        stripePaymentLinkUrl:
+          type: string
+          nullable: true
+        stripeSessionId:
+          type: string
+          nullable: true
+        amount:
+          type: number
+        description:
+          type: string
+        projectStage:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, paid, cancelled]
+        paidAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, projectId, amount, description, status, createdAt, updatedAt]
+
+    CreateProjectPaymentBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        description:
+          type: string
+        projectStage:
+          type: string
+          nullable: true
+      required: [amount, description]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalProjects:
+          type: integer
+        totalClients:
+          type: integer
+        byStatus:
+          type: object
+          additionalProperties:
+            type: integer
+        totalRevenue:
+          type: number
+        newThisWeek:
+          type: integer
+        recentProjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+      required: [totalProjects, totalClients, byStatus, totalRevenue, newThisWeek, recentProjects]
+
+    ActivityEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        projectId:
+          type: integer
+        projectTitle:
+          type: string
+        description:
+          type: string
+        actorName:
+          type: string
+        createdAt:
+          type: string
+      required: [id, type, projectId, projectTitle, description, actorName, createdAt]

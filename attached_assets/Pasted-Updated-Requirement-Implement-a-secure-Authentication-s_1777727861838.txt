@@ -1,0 +1,16 @@
+Updated Requirement: 
+Implement a secure Authentication system (Login, Sign-up, Password Reset) using a database. 
+Create two distinct user roles: 'Admin' (the freelancer) and 'Client'.
+The Logic:
+Admin View: When I log in, I must see a global dashboard showing ALL active projects, a list of all clients, total pending payments via a Stripe integration, and a master chat list.
+Client View: When a client logs in, they must ONLY see their specific projects, their chat thread with me, and their specific invoices. They should have no access to other clients' data.
+Features to Implement:
+Auth relations: Also implement login , forgtopassword pages with back end functionalities sending relevant otp and others via back end mailer functions.
+Project Management: Add a status tracker (Discovery, In-Progress, Review, Completed) for each project. The current view of showing the projects in a list is fine for the clients , whereas for the admins we need a Kanban board like minimal to jira , with filters above , with priority ,status , delivery date and further things we can add relevant to a project. the client should not be able to change status of project .. Only the user can change the project status. For each project the user can split up as tasks and work in Kanban board.
+Client list management:  a CRUD page for client list management , where in each client detail page  we show client personal details , the project history the user has with them . only the user can create a login for clients.
+Secure Messaging: Build a real-time chat component within each project page.
+Financials: In the Settings page, allow the Admin to input a Stripe Payment Link or QR code. For the Client, show a 'Payments' tab where they can see due amounts and click to pay.
+KYC/Verification: Add a 'Verification' status in the user profile where users can upload a 100-character bio and a profile picture to confirm identity.
+UI/UX: Upgrade the 'Empty Settings' page to include Profile Management (Name, Email, Password change) and Payment settings.
+
+If you find any anomalies with the above plan to the current implementation , kindly inform me and clear all your doubts before proceeding further.
